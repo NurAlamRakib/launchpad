@@ -1,0 +1,17 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "launchpad"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "frontend/dist"
+
+# D1 (SQLite) binding used by Pages Functions.
+# Local development works with the placeholder below; for production run:
+#   npx wrangler d1 create launchpad-db
+# and paste the returned database_id here.
+[[d1_databases]]
+binding = "DB"
+database_name = "launchpad-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+ENVIRONMENT = "production"
+MAX_UPLOAD_BYTES = "524288"

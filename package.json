@@ -1,0 +1,37 @@
+{
+  "name": "launchpad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LaunchPad — Student Startup & Project Incubator (TypeScript, Cloudflare Pages, Pages Functions, D1)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm --prefix frontend run build",
+    "dev:web": "npm --prefix frontend run dev",
+    "dev:api": "wrangler pages dev --port 8788 --ip 127.0.0.1",
+    "preview": "npm run build && npm run dev:api",
+    "db:reset:local": "wrangler d1 execute launchpad-db --local --file=database/schema.sql && wrangler d1 execute launchpad-db --local --file=database/seed.sql",
+    "db:migrate:remote": "wrangler d1 execute launchpad-db --remote --file=database/schema.sql",
+    "db:seed:remote": "wrangler d1 execute launchpad-db --remote --file=database/seed.sql",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm --prefix frontend run typecheck",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:api": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "deploy": "npm run build && wrangler pages deploy frontend/dist --project-name launchpad"
+  },
+  "dependencies": {
+    "hono": "4.13.28"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260702.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "dotenv": "16.6.1",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "wrangler": "4.176.2"
+  }
+}

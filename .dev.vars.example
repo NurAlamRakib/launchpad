@@ -1,0 +1,5 @@
+# Copy this file to `.dev.vars` for local development.
+# Never commit the real `.dev.vars` file.
+JWT_SECRET=change-me-to-a-long-random-string-at-least-32-characters
+ENVIRONMENT=development
+MAX_UPLOAD_BYTES=524288
