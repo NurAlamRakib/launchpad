@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Result, Button } from 'antd';
 import { useAuth } from '../context/AuthContext';
 import { PageLoader } from './States';
@@ -18,6 +18,7 @@ export function ProtectedRoute() {
 export function AdminRoute() {
   const { user, initializing } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   if (initializing) return <PageLoader label="Checking your permissions…" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location }} />;
@@ -31,7 +32,7 @@ export function AdminRoute() {
               title="Administrator access only"
               subTitle="This area is reserved for LaunchPad administrators. If you believe you should have access, ask an administrator to update your role."
               extra={
-                <Button type="primary" href="/dashboard">
+                <Button type="primary" onClick={() => navigate('/dashboard')}>
                   Back to my dashboard
                 </Button>
               }
