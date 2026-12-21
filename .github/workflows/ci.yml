@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, unit, API & E2E tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Typecheck backend & tests
+        run: npx tsc -p tsconfig.json --noEmit
+
+      - name: Typecheck frontend
+        run: npm run typecheck
+
+      - name: Run unit tests (30)
+        run: npm run test:unit
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Prepare local D1 database (schema + seed)
+        run: npm run db:reset:local
+        env:
+          CI: '1'
+
+      - name: Start Cloudflare Pages dev server
+        run: |
+          echo "JWT_SECRET=ci-only-secret-key-0123456789abcdef" > .dev.vars
+          nohup npx wrangler pages dev --port 8788 --ip 127.0.0.1 > /tmp/pages-dev.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -sf http://127.0.0.1:8788/api/health > /dev/null; then echo "API is ready"; break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8788/api/health
+        env:
+          CI: '1'
+
+      - name: Run API integration tests (92)
+        run: npm run test:api
+        env:
+          API_BASE_URL: http://127.0.0.1:8788
+
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+
+      - name: Run end-to-end tests (20)
+        run: npm run test:e2e
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8788
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
