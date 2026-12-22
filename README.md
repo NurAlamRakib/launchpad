@@ -13,6 +13,8 @@
 
 **Course:** Software Project Training (CST 2026) · **Group:** Group 14 · **Topic:** T-21 (self-proposed)
 **Repository:** <https://github.com/NurAlamRakib/launchpad>
+**Live site:** <https://launchpad-7xg.pages.dev> — deployed on Cloudflare Pages with Pages Functions and a production D1 database
+**Admin demo:** <https://launchpad-7xg.pages.dev/login> (`admin@launchpad.app` / `Admin@12345`)
 
 | Team member | Student ID | GitHub |
 | --- | --- | --- |
@@ -420,6 +422,21 @@ Detailed test cases, results and the bug log are documented in the **Test Report
 
 Everything runs on Cloudflare's free tier: Pages (static + Functions), D1 (SQLite) and the Workers runtime.
 
+### 9.0 Live production deployment (current)
+
+LaunchPad is **live** at <https://launchpad-7xg.pages.dev> (production branch `main` of the `launchpad` Pages project).
+
+| Resource | Value |
+| --- | --- |
+| Pages project | `launchpad` → https://launchpad-7xg.pages.dev |
+| Pages Functions | `/api/*` → Hono app (46 REST operations) |
+| D1 database | `launchpad-db` · id `8512c6dd-51f5-492a-a6af-c9faed9afdba` (region WNAM), bound as `DB` in `wrangler.toml` |
+| Schema + demo data | `database/schema.sql` and `database/seed.sql` applied with `wrangler d1 execute --remote` |
+| Secret | `JWT_SECRET` stored as an encrypted Pages secret (`wrangler pages secret put`) |
+| Verified | `/api/health` 200, SPA routes, login (admin + student), CRUD round-trip against production D1, RBAC 401/403 |
+
+The steps below reproduce the setup from scratch or deploy a new version; `npm run deploy` publishes the current build to the same project.
+
 ### 9.1 Create the D1 database
 
 ```bash
@@ -427,7 +444,7 @@ npx wrangler login
 npx wrangler d1 create launchpad-db
 ```
 
-Copy the returned `database_id` into `wrangler.toml` (replace the placeholder `00000000-…`).
+Copy the returned `database_id` into `wrangler.toml` (already set for the deployed `launchpad-db`; a new database returns a different id).
 
 ### 9.2 Apply schema and seed to the remote database
 
