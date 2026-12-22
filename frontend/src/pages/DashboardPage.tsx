@@ -39,6 +39,8 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  // Controlled so that reloading data after an action (e.g. withdrawing an application) keeps the user on the same tab.
+  const [activeTab, setActiveTab] = useState('projects');
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -346,7 +348,8 @@ export function DashboardPage() {
               </div>
             ) : (
               <Tabs
-                defaultActiveKey="projects"
+                activeKey={activeTab}
+                onChange={setActiveTab}
                 items={[
                   { key: 'projects', label: `My projects (${myProjects.length})`, children: projectsTab },
                   { key: 'applications', label: `My applications (${myRequests.length})`, children: requestsTab },
